@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IPO Dashboard | IPO360</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        primary: '#0f172a', 
+                        accent: '#2563eb', 
+                        success: '#16a34a',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 4px; height: 4px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* Sticky Column Logic */
+        .sticky-col {
+            position: sticky;
+            left: 0;
+            background-color: white;
+            z-index: 20;
+            border-right: 1px solid #f1f5f9;
+        }
+        /* Shadow for Sticky Column */
+        .sticky-col::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: -6px;
+            bottom: 0;
+            width: 6px;
+            background: linear-gradient(to right, rgba(0,0,0,0.05), transparent);
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-blue-100 selection:text-blue-900">
+
+    <nav class="sticky top-0 z-50 glass-effect border-b border-slate-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-14 md:h-16">
+                <div class="flex items-center gap-3">
+                    <a href="#" class="flex items-center gap-2">
+                        <img class="h-6 md:h-8 w-auto" src="https://www.ipo360.in/assets/user/img/logo.png" alt="IPO360">
+                    </a>
+                    <div class="hidden md:flex ml-8 space-x-1">
+                        <a href="#" class="px-3 py-2 text-sm font-medium text-slate-600 hover:text-accent hover:bg-slate-50 rounded-md transition-colors">Home</a>
+                        <a href="#" class="px-3 py-2 text-sm font-medium text-accent bg-blue-50 rounded-md transition-colors">Dashboard</a>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <a href="https://chat.whatsapp.com/KYewBHJ8J2mDHb16jhfa6l" target="_blank" class="flex items-center justify-center w-8 h-8 md:w-auto md:h-auto md:px-4 md:py-2 bg-green-50 text-green-700 text-xs md:text-sm font-semibold rounded-full hover:bg-green-100 transition-colors border border-green-200">
+                        <i class="fab fa-whatsapp text-lg md:mr-2"></i> <span class="hidden md:inline">Join Community</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        
+        <div class="mb-6">
+            <h1 class="text-xl md:text-3xl font-bold text-slate-900 tracking-tight">IPO Listings</h1>
+            <p class="text-xs md:text-sm text-slate-500 mt-1">Scroll right to compare dates & premiums.</p>
+        </div>
+
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4">
+            <div class="flex overflow-x-auto pb-1 gap-2 no-scrollbar" id="statusFilters">
+                <button onclick="filterStatus('all')" class="filter-btn active flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border border-slate-200 bg-slate-800 text-white shadow-md whitespace-nowrap">All</button>
+                <button onclick="filterStatus('open')" class="filter-btn flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border border-slate-200 bg-white text-slate-600 whitespace-nowrap hover:bg-green-50 hover:text-green-700">Open</button>
+                <button onclick="filterStatus('upcoming')" class="filter-btn flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border border-slate-200 bg-white text-slate-600 whitespace-nowrap hover:bg-blue-50 hover:text-blue-700">Upcoming</button>
+                <button onclick="filterStatus('closed')" class="filter-btn flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border border-slate-200 bg-white text-slate-600 whitespace-nowrap">Closed</button>
+            </div>
+
+            <div class="flex gap-2">
+                <input type="text" id="searchInput" placeholder="Search..." class="flex-1 px-3 py-1.5 rounded-lg border border-slate-200 text-xs focus:outline-none focus:border-blue-500 shadow-sm">
+                <select id="boardFilter" onchange="filterBoard()" class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs bg-white focus:outline-none focus:border-blue-500 shadow-sm">
+                    <option value="all">All Boards</option>
+                    <option value="Mainboard">Mainboard</option>
+                    <option value="SME">SME</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse whitespace-nowrap">
+                    <thead class="bg-slate-50 border-b border-slate-200">
+                        <tr>
+                            <th class="sticky-col px-3 py-3 text-[10px] md:text-xs font-bold text-slate-500 uppercase tracking-wider w-36 md:w-auto">Company</th>
+                            
+                            <th class="px-4 py-3 text-[10px] md:text-xs font-semibold text-slate-500 uppercase tracking-wider text-center">Status</th>
+                            <th class="px-4 py-3 text-[10px] md:text-xs font-semibold text-slate-500 uppercase tracking-wider text-center">GMP</th>
+                            <th class="px-4 py-3 text-[10px] md:text-xs font-semibold text-slate-500 uppercase tracking-wider">Dates</th>
+                            <th class="px-4 py-3 text-[10px] md:text-xs font-semibold text-slate-500 uppercase tracking-wider">Listing</th>
+                            <th class="px-4 py-3 text-[10px] md:text-xs font-semibold text-slate-500 uppercase tracking-wider text-center">Sub</th>
+                            <th class="px-4 py-3 text-[10px] md:text-xs font-semibold text-slate-500 uppercase tracking-wider text-right">Price</th>
+                            <th class="px-4 py-3 text-[10px] md:text-xs font-semibold text-slate-500 uppercase tracking-wider text-right">Size</th>
+                        </tr>
+                    </thead>
+                    <tbody id="dataTableBody" class="divide-y divide-slate-100">
+                        </tbody>
+                </table>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        const ipoData = [
+            { name: "Fractal Analytics", type: "Mainboard", status: "Upcoming", price: "₹857 - ₹900", gmp: "₹183", gmpPct: "20.33%", sub: "-", size: "2,833 Cr", open: "09 Feb", close: "11 Feb", listing: "16 Feb", logo: "FA" },
+            { name: "Aye Finance", type: "Mainboard", status: "Upcoming", price: "₹122 - ₹129", gmp: "₹0", gmpPct: "0.00%", sub: "-", size: "1,010 Cr", open: "09 Feb", close: "11 Feb", listing: "16 Feb", logo: "AF" },
+            { name: "Biopol Chemicals", type: "SME", status: "Upcoming", price: "₹102 - ₹108", gmp: "₹0", gmpPct: "0.00%", sub: "-", size: "31 Cr", open: "06 Feb", close: "10 Feb", listing: "13 Feb", logo: "BC" },
+            { name: "Grover Jewells", type: "SME", status: "Open", price: "₹83 - ₹88", gmp: "₹0", gmpPct: "0.00%", sub: "0.40x", size: "33 Cr", open: "04 Feb", close: "06 Feb", listing: "11 Feb", logo: "GJ" },
+            { name: "Brandman Retail", type: "SME", status: "Open", price: "₹167 - ₹176", gmp: "₹12", gmpPct: "6.82%", sub: "0.36x", size: "86 Cr", open: "04 Feb", close: "06 Feb", listing: "11 Feb", logo: "BR" },
+            { name: "C K K Retail", type: "SME", status: "Closed", price: "₹155 - ₹163", gmp: "₹0", gmpPct: "0.00%", sub: "1.69x", size: "88 Cr", open: "30 Jan", close: "03 Feb", listing: "06 Feb", logo: "CK" },
+            { name: "Accretion Nutra", type: "SME", status: "Closed", price: "₹122 - ₹129", gmp: "₹32", gmpPct: "24.81%", sub: "1.77x", size: "24 Cr", open: "28 Jan", close: "30 Jan", listing: "04 Feb", logo: "AN" },
+            { name: "Msafe Equip", type: "SME", status: "Closed", price: "₹116 - ₹123", gmp: "₹22", gmpPct: "17.89%", sub: "153x", size: "66 Cr", open: "28 Jan", close: "30 Jan", listing: "04 Feb", logo: "ME" },
+        ];
+
+        // Color Palette for Logos
+        const colors = [
+            'bg-blue-100 text-blue-700', 'bg-purple-100 text-purple-700', 'bg-pink-100 text-pink-700',
+            'bg-orange-100 text-orange-700', 'bg-teal-100 text-teal-700', 'bg-indigo-100 text-indigo-700'
+        ];
+
+        let currentStatusFilter = 'all';
+        let currentBoardFilter = 'all';
+
+        function renderData() {
+            const tableBody = document.getElementById('dataTableBody');
+            const searchVal = document.getElementById('searchInput').value.toLowerCase();
+            tableBody.innerHTML = '';
+
+            const filteredData = ipoData.filter(ipo => {
+                const matchesStatus = currentStatusFilter === 'all' || ipo.status.toLowerCase() === currentStatusFilter;
+                const matchesBoard = currentBoardFilter === 'all' || ipo.type === currentBoardFilter;
+                const matchesSearch = ipo.name.toLowerCase().includes(searchVal);
+                return matchesStatus && matchesBoard && matchesSearch;
+            });
+
+            if (filteredData.length === 0) {
+                tableBody.innerHTML = `<tr><td colspan="8" class="p-8 text-center text-slate-500 text-xs">No IPOs found.</td></tr>`;
+                return;
+            }
+
+            filteredData.forEach((ipo, index) => {
+                // Vibrant Status Pills
+                let statusClass = '';
+                let statusIcon = '';
+                if(ipo.status === 'Open') {
+                    statusClass = 'bg-green-100 text-green-700 border-green-200';
+                    statusIcon = 'bg-green-500';
+                } else if(ipo.status === 'Upcoming') {
+                    statusClass = 'bg-blue-100 text-blue-700 border-blue-200';
+                    statusIcon = 'bg-blue-500';
+                } else {
+                    statusClass = 'bg-slate-100 text-slate-600 border-slate-200';
+                    statusIcon = 'bg-slate-400';
+                }
+                
+                let gmpColor = parseFloat(ipo.gmpPct) > 0 ? 'text-green-600' : 'text-slate-400';
+                
+                // Random Color for Logo
+                let logoColor = colors[index % colors.length];
+
+                const row = `
+                    <tr class="hover:bg-slate-50 transition-colors group">
+                        
+                        <td class="sticky-col px-3 py-3 align-middle bg-white group-hover:bg-slate-50 transition-colors border-r border-slate-100">
+                            <div class="flex items-center gap-3">
+                                <div class="h-9 w-9 rounded-lg ${logoColor} flex items-center justify-center text-[10px] font-bold border border-white shadow-sm flex-shrink-0">
+                                    ${ipo.logo}
+                                </div>
+                                <div class="min-w-0">
+                                    <div class="text-[13px] md:text-sm font-semibold text-slate-900 truncate max-w-[120px] md:max-w-none leading-tight">${ipo.name}</div>
+                                    <div class="text-[9px] md:text-[10px] text-slate-500 uppercase tracking-wide mt-0.5">${ipo.type}</div>
+                                </div>
+                            </div>
+                        </td>
+
+                        <td class="px-4 py-3 text-center align-middle">
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold border ${statusClass}">
+                                <span class="w-1.5 h-1.5 rounded-full ${statusIcon} animate-pulse"></span> ${ipo.status}
+                            </span>
+                        </td>
+
+                        <td class="px-4 py-3 text-center align-middle">
+                            <div class="text-xs md:text-sm font-bold ${gmpColor}">${ipo.gmp}</div>
+                            <div class="text-[10px] ${gmpColor}">(${ipo.gmpPct})</div>
+                        </td>
+
+                        <td class="px-4 py-3 align-middle">
+                            <div class="text-xs font-medium text-slate-700 whitespace-nowrap">${ipo.open} - ${ipo.close}</div>
+                        </td>
+                        
+                        <td class="px-4 py-3 align-middle text-center">
+                            <div class="text-xs text-slate-600 font-medium">${ipo.listing}</div>
+                        </td>
+
+                        <td class="px-4 py-3 text-center align-middle">
+                            ${ipo.sub !== '-' ? `<span class="text-xs font-bold text-orange-600 bg-orange-50 px-1.5 py-0.5 rounded border border-orange-100">${ipo.sub}</span>` : '<span class="text-slate-300">-</span>'}
+                        </td>
+
+                        <td class="px-4 py-3 text-right align-middle text-xs font-medium text-slate-700">
+                            ${ipo.price}
+                        </td>
+
+                        <td class="px-4 py-3 text-right align-middle text-xs text-slate-500">
+                            ${ipo.size}
+                        </td>
+                    </tr>
+                `;
+                tableBody.innerHTML += row;
+            });
+        }
+
+        // Filter Logic
+        function filterStatus(status) {
+            currentStatusFilter = status;
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.className = btn.onclick.toString().includes(status) 
+                    ? 'filter-btn active flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border border-slate-200 bg-slate-800 text-white shadow-md whitespace-nowrap'
+                    : 'filter-btn flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border border-slate-200 bg-white text-slate-600 whitespace-nowrap hover:bg-slate-50';
+            });
+            renderData();
+        }
+
+        function filterBoard() {
+            currentBoardFilter = document.getElementById('boardFilter').value;
+            renderData();
+        }
+
+        document.getElementById('searchInput').addEventListener('input', renderData);
+        renderData();
+    </script>
+</body>
+</html>
